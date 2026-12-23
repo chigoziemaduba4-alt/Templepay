@@ -11,6 +11,7 @@ body { background:#000; color:#fff; max-width:430px; margin:0 auto; min-height:1
 .logo { color:#FFD700; font-weight:900; font-size:22px; }
 .balance-card { background: linear-gradient(135deg, #FFD700, #B8860B); color:#000; margin:15px; padding:25px; border-radius:20px; }
 .balance-card h1 { font-size:36px; margin:10px 0; }
+.savings { background:#1a1a1a; margin:0 15px; padding:18px; border-radius:16px; border:1px solid #FFD700; display:flex; justify-content:space-between; align-items:center; }
 .actions { display:flex; justify-content:space-around; margin:20px 15px; flex-wrap:wrap; gap:10px; }
 .action { background:#1a1a1a; padding:15px; border-radius:15px; text-align:center; width:70px; cursor:pointer; }
 .action span { font-size:24px; }
@@ -26,6 +27,9 @@ body { background:#000; color:#fff; max-width:430px; margin:0 auto; min-height:1
 .close { text-align:right; cursor:pointer; color:#aaa; }
 .grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px; }
 .grid div { background:#000; padding:16px; border-radius:12px; text-align:center; cursor:pointer; border:1px solid #333; }
+.movie { background:#000; padding:14px; border-radius:12px; margin-top:10px; display:flex; justify-content:space-between; align-items:center; border:1px solid #333; }
+.movie button { width:auto; padding:10px 16px; margin:0; }
+.receipt { background:#fff; color:#000; padding:20px; border-radius:16px; text-align:center; }
 </style>
 </head>
 <body>
@@ -42,10 +46,15 @@ body { background:#000; color:#fff; max-width:430px; margin:0 auto; min-height:1
 <div class="header"><div class="logo">👑 TEMPLE PAY</div><div>🔔</div></div>
 
 <div class="balance-card">
-<h2 style="font-size:14px;">Wallet Balance • Temple Solo</h2>
+<h2 style="font-size:14px;">Wallet Balance • Temple Solo <span onclick="toggleBal()" style="cursor:pointer;">👁️</span></h2>
 <h1 id="bal">₦0.00</h1>
 <p>Maduba Chigozie Temple • Verified ✅</p>
 <p style="font-size:13px; margin-top:5px;">Acct: 9012345678 • @templepay</p>
+</div>
+
+<div class="savings">
+<div><p style="color:#FFD700; font-size:13px;">🏦 SAVINGS VAULT</p><h3 id="savBal">₦0.00</h3></div>
+<button onclick="openModal('savingsModal')" style="background:#FFD700; border:none; padding:10px 16px; border-radius:10px; font-weight:900;">Save</button>
 </div>
 
 <div class="actions">
@@ -55,7 +64,7 @@ body { background:#000; color:#fff; max-width:430px; margin:0 auto; min-height:1
 <div class="action" onclick="openModal('billsModal')"><span>🧾</span><br>Bills</div>
 <div class="action" onclick="openModal('airtimeModal')"><span>📱</span><br>Airtime</div>
 <div class="action" onclick="openModal('dataModal')"><span>🌐</span><br>Data</div>
-<div class="action" onclick="alert('Temple Cinema coming soon 🎬')"><span>🎬</span><br>Cinema</div>
+<div class="action" onclick="openModal('cinemaModal')"><span>🎬</span><br>Cinema</div>
 <div class="action" onclick="openModal('profileModal')"><span>👤</span><br>Profile</div>
 </div>
 
@@ -64,43 +73,57 @@ body { background:#000; color:#fff; max-width:430px; margin:0 auto; min-height:1
 <div class="nav">
 <div>🏠<br>Home</div>
 <div onclick="openModal('sendModal')">📤<br>Send</div>
-<div onclick="window.scrollTo(0,document.body.scrollHeight)">📜<br>History</div>
+<div onclick="openModal('cinemaModal')">🎬<br>Cinema</div>
 <div onclick="openModal('profileModal')">👤<br>Profile</div>
 </div>
 
 <div id="sendModal" class="modal"><div class="modal-box"><div class="close" onclick="closeModal('sendModal')">✖</div><h3>Send Money</h3><input id="sendName" placeholder="Receiver Name / @username"><input id="sendAmt" type="number" placeholder="Amount ₦"><button onclick="doSend()">SEND NOW</button></div></div>
-
 <div id="topupModal" class="modal"><div class="modal-box"><div class="close" onclick="closeModal('topupModal')">✖</div><h3>Top Up Wallet</h3><input id="topupAmt" type="number" placeholder="Amount ₦"><button onclick="doTopup()">TOP UP</button></div></div>
-
-<div id="receiveModal" class="modal"><div class="modal-box"><div class="close" onclick="closeModal('receiveModal')">✖</div><h3 style="color:#FFD700;">Receive Money</h3><p style="margin:12px 0;">Your TPAY ID:</p><h2 style="background:#000; padding:12px; border-radius:10px; text-align:center;">@templepay</h2><p style="margin:12px 0;">Account Number:</p><h2 style="background:#000; padding:12px; border-radius:10px; text-align:center;">9012345678</h2><button onclick="closeModal('receiveModal')">DONE</button></div></div>
-
+<div id="receiveModal" class="modal"><div class="modal-box"><div class="close" onclick="closeModal('receiveModal')">✖</div><h3 style="color:#FFD700;">Receive Money</h3><h2 style="background:#000; padding:12px; border-radius:10px; text-align:center; margin:12px 0;">@templepay</h2><h2 style="background:#000; padding:12px; border-radius:10px; text-align:center;">9012345678</h2><button onclick="closeModal('receiveModal')">DONE</button></div></div>
 <div id="airtimeModal" class="modal"><div class="modal-box"><div class="close" onclick="closeModal('airtimeModal')">✖</div><h3>Buy Airtime 📱</h3><select id="airNet"><option>MTN</option><option>Glo</option><option>Airtel</option><option>9mobile</option></select><input id="airPhone" placeholder="Phone Number"><input id="airAmt" type="number" placeholder="Amount ₦"><button onclick="doAirtime()">BUY AIRTIME</button></div></div>
-
 <div id="dataModal" class="modal"><div class="modal-box"><div class="close" onclick="closeModal('dataModal')">✖</div><h3>Buy Data 🌐</h3><select id="dataNet"><option>MTN</option><option>Glo</option><option>Airtel</option><option>9mobile</option></select><input id="dataPhone" placeholder="Phone Number"><select id="dataPlan"><option value="500">1GB — ₦500</option><option value="1000">2GB — ₦1,000</option><option value="2500">5GB — ₦2,500</option><option value="5000">10GB — ₦5,000</option></select><button onclick="doData()">BUY DATA</button></div></div>
-
 <div id="billsModal" class="modal"><div class="modal-box"><div class="close" onclick="closeModal('billsModal')">✖</div><h3>Pay Bills 🧾</h3><div class="grid"><div onclick="payBill('DSTV')">📺<br>DSTV</div><div onclick="payBill('GOTV')">📺<br>GOTV</div><div onclick="payBill('NEPA / PHCN')">💡<br>NEPA</div><div onclick="payBill('Startimes')">⭐<br>Startimes</div></div></div></div>
+
+<div id="cinemaModal" class="modal"><div class="modal-box"><div class="close" onclick="closeModal('cinemaModal')">✖</div><h3 style="color:#FFD700;">🎬 TEMPLE CINEMA</h3><p style="color:#aaa; font-size:13px;">Abuja • Today</p>
+<div class="movie"><div><b>King of Boys 3</b><br><small>4:00 PM • ₦3,500</small></div><button onclick="buyTicket('King of Boys 3',3500)">Buy</button></div>
+<div class="movie"><div><b>Avengers: Doom</b><br><small>6:30 PM • ₦5,000</small></div><button onclick="buyTicket('Avengers: Doom',5000)">Buy</button></div>
+<div class="movie"><div><b>A Tribe Called Judah 2</b><br><small>8:00 PM • ₦3,000</small></div><button onclick="buyTicket('A Tribe Called Judah 2',3000)">Buy</button></div>
+</div></div>
+
+<div id="savingsModal" class="modal"><div class="modal-box"><div class="close" onclick="closeModal('savingsModal')">✖</div><h3>🏦 Savings Vault</h3><p style="margin:10px 0;">Saved: <b id="savBal2">₦0</b></p><input id="savAmt" type="number" placeholder="Amount ₦"><button onclick="doSave()">SAVE MONEY</button><button onclick="doWithdraw()" style="background:#333; color:#fff;">WITHDRAW TO WALLET</button></div></div>
 
 <div id="profileModal" class="modal"><div class="modal-box"><div class="close" onclick="closeModal('profileModal')">✖</div><div style="text-align:center;"><div style="font-size:60px;">👑</div><h3>Maduba Chigozie Temple</h3><p style="color:#FFD700;">@templepay • Verified ✅</p><p style="color:#aaa; margin:8px 0;">Account: 9012345678</p></div><h4 style="margin-top:20px;">Change PIN</h4><input id="newPin" type="password" maxlength="4" placeholder="New 4-digit PIN"><button onclick="changePin()">CHANGE PIN</button><button onclick="localStorage.clear(); location.reload();" style="background:#333; color:#fff;">RESET APP</button></div></div>
 
+<div id="receiptModal" class="modal"><div class="modal-box" style="background:transparent;"><div class="receipt"><div style="font-size:40px;">👑</div><h3>TEMPLE PAY</h3><p style="color:green; font-weight:900; margin:10px 0;">✅ SUCCESSFUL</p><p id="receiptText" style="margin:12px 0;"></p><p id="receiptDate" style="color:#666; font-size:13px;"></p><button onclick="closeModal('receiptModal')" style="background:#FFD700;">DONE</button></div></div></div>
+
 <script>
-let balance = parseInt(localStorage.getItem('tpay_bal') || '1000');
-let txns = JSON.parse(localStorage.getItem('tpay_txns') || '[{"t":"🎁 Welcome Bonus — +₦1,000 • Success"}]');
-let myPin = localStorage.getItem('tpay_pin') || '1234';
+let balance=parseInt(localStorage.getItem('tpay_bal')||'1000');
+let savings=parseInt(localStorage.getItem('tpay_sav')||'0');
+let txns=JSON.parse(localStorage.getItem('tpay_txns')||'[{"t":"🎁 Welcome Bonus — +₦1,000 • Success"}]');
+let myPin=localStorage.getItem('tpay_pin')||'1234';
+let hidden=false;
 function render(){
-  document.getElementById('bal').innerText='₦'+balance.toLocaleString()+'.00';
+  document.getElementById('bal').innerText=hidden?'₦ ••••••':'₦'+balance.toLocaleString()+'.00';
+  document.getElementById('savBal').innerText='₦'+savings.toLocaleString()+'.00';
+  document.getElementById('savBal2').innerText='₦'+savings.toLocaleString();
   document.getElementById('history').innerHTML=txns.map(x=>`<p style="margin-top:10px; background:#1a1a1a; padding:12px; border-radius:10px;">${x.t}</p>`).join('');
-  localStorage.setItem('tpay_bal',balance); localStorage.setItem('tpay_txns',JSON.stringify(txns));
+  localStorage.setItem('tpay_bal',balance); localStorage.setItem('tpay_sav',savings); localStorage.setItem('tpay_txns',JSON.stringify(txns));
 }
-function unlock(){ if(document.getElementById('pinInput').value===myPin){document.getElementById('lock').style.display='none';} else{document.getElementById('pinErr').innerText='Wrong PIN!';} }
+function toggleBal(){hidden=!hidden; render();}
+function unlock(){if(pinInput.value===myPin){lock.style.display='none';}else{pinErr.innerText='Wrong PIN!';}}
 function openModal(id){document.getElementById(id).style.display='flex';}
 function closeModal(id){document.getElementById(id).style.display='none';}
-function spend(amt,label){ if(amt>balance){alert('Insufficient balance! Top up first.'); return false;} balance-=amt; txns.unshift({t:label}); render(); return true; }
-function doSend(){ let amt=parseInt(sendAmt.value), name=sendName.value||'User'; if(!amt||amt<=0) return alert('Enter amount'); if(spend(amt,`📤 Sent to ${name} — -₦${amt.toLocaleString()} • Success`)){closeModal('sendModal'); alert('Sent ✅');} }
-function doTopup(){ let amt=parseInt(topupAmt.value); if(!amt||amt<=0) return alert('Enter amount'); balance+=amt; txns.unshift({t:`💳 Top Up — +₦${amt.toLocaleString()} • Success`}); render(); closeModal('topupModal'); alert('Top Up Successful ✅'); }
-function doAirtime(){ let amt=parseInt(airAmt.value); if(!airPhone.value||!amt) return alert('Fill phone and amount'); if(spend(amt,`📱 ${airNet.value} Airtime ${airPhone.value} — -₦${amt.toLocaleString()} • Success`)){closeModal('airtimeModal'); alert('Airtime Sent ✅');} }
-function doData(){ let amt=parseInt(dataPlan.value); if(!dataPhone.value) return alert('Enter phone'); if(spend(amt,`🌐 ${dataNet.value} Data ${dataPhone.value} — -₦${amt.toLocaleString()} • Success`)){closeModal('dataModal'); alert('Data Sent ✅');} }
-function payBill(name){ let amt=parseInt(prompt('Enter amount for '+name+' ₦')); if(!amt) return; if(spend(amt,`🧾 ${name} Bill — -₦${amt.toLocaleString()} • Success`)){closeModal('billsModal'); alert(name+' Paid ✅');} }
-function changePin(){ if(newPin.value.length!==4) return alert('PIN must be 4 digits'); myPin=newPin.value; localStorage.setItem('tpay_pin',myPin); alert('PIN Changed ✅ Remember am o!'); closeModal('profileModal'); }
+function receipt(text){receiptText.innerText=text; receiptDate.innerText=new Date().toLocaleString(); openModal('receiptModal');}
+function spend(amt,label){if(amt>balance){alert('Insufficient balance! Top up first.');return false;} balance-=amt; txns.unshift({t:label}); render(); return true;}
+function doSend(){let amt=parseInt(sendAmt.value),name=sendName.value||'User'; if(!amt||amt<=0)return alert('Enter amount'); if(spend(amt,`📤 Sent to ${name} — -₦${amt.toLocaleString()} • Success`)){closeModal('sendModal'); receipt(`Sent ₦${amt.toLocaleString()} to ${name}`);}}
+function doTopup(){let amt=parseInt(topupAmt.value); if(!amt||amt<=0)return alert('Enter amount'); balance+=amt; txns.unshift({t:`💳 Top Up — +₦${amt.toLocaleString()} • Success`}); render(); closeModal('topupModal'); receipt(`Top Up ₦${amt.toLocaleString()}`);}
+function doAirtime(){let amt=parseInt(airAmt.value); if(!airPhone.value||!amt)return alert('Fill phone and amount'); if(spend(amt,`📱 ${airNet.value} Airtime ${airPhone.value} — -₦${amt.toLocaleString()} • Success`)){closeModal('airtimeModal'); receipt(`${airNet.value} Airtime ₦${amt.toLocaleString()} to ${airPhone.value}`);}}
+function doData(){let amt=parseInt(dataPlan.value); if(!dataPhone.value)return alert('Enter phone'); if(spend(amt,`🌐 ${dataNet.value} Data ${dataPhone.value} — -₦${amt.toLocaleString()} • Success`)){closeModal('dataModal'); receipt(`${dataNet.value} Data ₦${amt.toLocaleString()} to ${dataPhone.value}`);}}
+function payBill(name){let amt=parseInt(prompt('Enter amount for '+name+' ₦')); if(!amt)return; if(spend(amt,`🧾 ${name} Bill — -₦${amt.toLocaleString()} • Success`)){closeModal('billsModal'); receipt(`${name} Bill ₦${amt.toLocaleString()}`);}}
+function buyTicket(movie,amt){if(spend(amt,`🎬 Temple Cinema: ${movie} — -₦${amt.toLocaleString()} • Success`)){closeModal('cinemaModal'); receipt(`🎬 ${movie}\nTicket: ₦${amt.toLocaleString()}\nSeat: A${Math.floor(Math.random()*20)+1}`);}}
+function doSave(){let amt=parseInt(savAmt.value); if(!amt||amt>balance)return alert('Invalid amount or insufficient balance'); balance-=amt; savings+=amt; txns.unshift({t:`🏦 Saved — -₦${amt.toLocaleString()} • Success`}); render(); closeModal('savingsModal'); receipt(`Saved ₦${amt.toLocaleString()} in Vault`);}
+function doWithdraw(){let amt=parseInt(savAmt.value); if(!amt||amt>savings)return alert('Invalid amount'); savings-=amt; balance+=amt; txns.unshift({t:`🏦 Vault Withdrawal — +₦${amt.toLocaleString()} • Success`}); render(); closeModal('savingsModal'); receipt(`Withdrew ₦${amt.toLocaleString()} from Vault`);}
+function changePin(){if(newPin.value.length!==4)return alert('PIN must be 4 digits'); myPin=newPin.value; localStorage.setItem('tpay_pin',myPin); alert('PIN Changed ✅'); closeModal('profileModal');}
 render();
 </script>
 </body>
