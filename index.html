@@ -13,12 +13,31 @@ body { background:#000; color:#fff; max-width:430px; margin:0 auto; min-height:1
 .balance-card h2 { font-size:14px; }
 .balance-card h1 { font-size:36px; margin:10px 0; }
 .actions { display:flex; justify-content:space-around; margin:20px 15px; }
-.action { background:#1a1a1a; padding:15px; border-radius:15px; text-align:center; width:70px; }
+.action { background:#1a1a1a; padding:15px; border-radius:15px; text-align:center; width:70px; cursor:pointer; }
 .action span { font-size:24px; }
 .nav { position:fixed; bottom:0; left:50%; transform:translateX(-50%); width:100%; max-width:430px; background:#111; display:flex; justify-content:space-around; padding:15px; border-top:1px solid #333; }
+#lock { position:fixed; inset:0; background:#000; z-index:100; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:15px; padding:20px; text-align:center; }
+#lock input { padding:15px; font-size:22px; text-align:center; border-radius:12px; border:2px solid #FFD700; background:#111; color:#fff; width:180px; letter-spacing:8px; }
+#lock button { background:#FFD700; border:none; padding:15px 40px; border-radius:12px; font-weight:900; font-size:16px; }
+.modal { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.9); z-index:50; align-items:center; justify-content:center; }
+.modal-box { background:#1a1a1a; padding:25px; border-radius:20px; width:90%; max-width:350px; }
+.modal-box input { width:100%; padding:14px; margin:10px 0; border-radius:10px; border:1px solid #333; background:#000; color:#fff; font-size:16px; }
+.modal-box button { width:100%; padding:14px; background:#FFD700; border:none; border-radius:10px; font-weight:900; margin-top:10px; }
+.close { text-align:right; cursor:pointer; color:#aaa; }
 </style>
 </head>
 <body>
+
+<div id="lock">
+<div style="font-size:50px;">👑</div>
+<h1 style="color:#FFD700;">TEMPLE PAY</h1>
+<p>Enter PIN to unlock</p>
+<p style="color:#aaa; font-size:13px;">Default PIN: 1234</p>
+<input id="pinInput" type="password" maxlength="4" placeholder="••••">
+<button onclick="unlock()">UNLOCK 🔓</button>
+<p id="pinErr" style="color:red;"></p>
+</div>
+
 <div class="header">
 <div class="logo">👑 TEMPLE PAY</div>
 <div>🔔</div>
@@ -26,28 +45,65 @@ body { background:#000; color:#fff; max-width:430px; margin:0 auto; min-height:1
 
 <div class="balance-card">
 <h2>Wallet Balance • Temple Solo</h2>
-<h1>₦0.00</h1>
+<h1 id="bal">₦0.00</h1>
 <p>Maduba Chigozie Temple • Verified ✅</p>
 </div>
 
 <div class="actions">
-<div class="action"><span>📤</span><br>Send</div>
-<div class="action"><span>📥</span><br>Receive</div>
-<div class="action"><span>💳</span><br>Top Up</div>
-<div class="action"><span>🧾</span><br>Bills</div>
+<div class="action" onclick="openModal('sendModal')"><span>📤</span><br>Send</div>
+<div class="action" onclick="openModal('receiveModal')"><span>📥</span><br>Receive</div>
+<div class="action" onclick="openModal('topupModal')"><span>💳</span><br>Top Up</div>
+<div class="action" onclick="alert('Bills coming in Part 3!')"><span>🧾</span><br>Bills</div>
 </div>
 
 <div style="padding:0 15px;">
 <h3>Recent Transactions</h3>
-<p style="margin-top:10px; background:#1a1a1a; padding:12px; border-radius:10px;">🎁 Welcome Bonus — +₦1,000 • Success</p>
-<p style="margin-top:10px; background:#1a1a1a; padding:12px; border-radius:10px;">👑 Temple Cinema — -₦500 • Success</p>
+<div id="history"></div>
 </div>
 
 <div class="nav">
 <div>🏠 Home</div>
-<div>📤 Send</div>
+<div onclick="openModal('sendModal')">📤 Send</div>
 <div>📜 History</div>
 <div>👤 Profile</div>
 </div>
+
+<div id="sendModal" class="modal"><div class="modal-box"><div class="close" onclick="closeModal('sendModal')">✖</div><h3>Send Money</h3><input id="sendName" placeholder="Receiver Name / @username"><input id="sendAmt" type="number" placeholder="Amount ₦"><button onclick="doSend()">SEND NOW</button></div></div>
+
+<div id="topupModal" class="modal"><div class="modal-box"><div class="close" onclick="closeModal('topupModal')">✖</div><h3>Top Up Wallet</h3><input id="topupAmt" type="number" placeholder="Amount ₦"><button onclick="doTopup()">TOP UP</button></div></div>
+
+<div id="receiveModal" class="modal"><div class="modal-box"><div class="close" onclick="closeModal('receiveModal')">✖</div><h3 style="color:#FFD700;">Receive Money</h3><p style="margin:12px 0;">Your TPAY ID:</p><h2 style="background:#000; padding:12px; border-radius:10px; text-align:center;">@templepay</h2><p style="margin:12px 0; color:#aaa; font-size:14px;">Share this ID. Anybody fit send you money with am.</p><button onclick="closeModal('receiveModal')">DONE</button></div></div>
+
+<script>
+let balance = parseInt(localStorage.getItem('tpay_bal') || '1000');
+let txns = JSON.parse(localStorage.getItem('tpay_txns') || '[{"t":"🎁 Welcome Bonus — +₦1,000 • Success"}]');
+function render(){
+  document.getElementById('bal').innerText = '₦' + balance.toLocaleString() + '.00';
+  document.getElementById('history').innerHTML = txns.map(x=>`<p style="margin-top:10px; background:#1a1a1a; padding:12px; border-radius:10px;">${x.t}</p>`).join('');
+  localStorage.setItem('tpay_bal', balance);
+  localStorage.setItem('tpay_txns', JSON.stringify(txns));
+}
+function unlock(){
+  if(document.getElementById('pinInput').value==='1234'){ document.getElementById('lock').style.display='none'; }
+  else { document.getElementById('pinErr').innerText='Wrong PIN! Try 1234'; }
+}
+function openModal(id){ document.getElementById(id).style.display='flex'; }
+function closeModal(id){ document.getElementById(id).style.display='none'; }
+function doSend(){
+  let amt = parseInt(document.getElementById('sendAmt').value);
+  let name = document.getElementById('sendName').value || 'User';
+  if(!amt || amt<=0) return alert('Enter valid amount');
+  if(amt>balance) return alert('Insufficient balance!');
+  balance-=amt; txns.unshift({t:`📤 Sent to ${name} — -₦${amt.toLocaleString()} • Success`});
+  render(); closeModal('sendModal'); alert('Sent ₦'+amt.toLocaleString()+' to '+name+' ✅');
+}
+function doTopup(){
+  let amt = parseInt(document.getElementById('topupAmt').value);
+  if(!amt || amt<=0) return alert('Enter valid amount');
+  balance+=amt; txns.unshift({t:`💳 Top Up — +₦${amt.toLocaleString()} • Success`});
+  render(); closeModal('topupModal'); alert('Top Up Successful ✅');
+}
+render();
+</script>
 </body>
 </html>
